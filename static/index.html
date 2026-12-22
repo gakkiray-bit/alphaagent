@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AlphaPulse A股智投 Agent — 量化 × PA价格行为 × 消息情绪系统</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <!-- Top Market Ticker & Header -->
+  <header class="top-header">
+    <div class="brand">
+      <div class="brand-logo">📈</div>
+      <div>
+        <h1>AlphaPulse A股智投 Agent</h1>
+        <p class="subtitle">量化技术 (40%) × PA价格行为学 (30%) × 消息情绪面 (30%) 三维共振系统</p>
+      </div>
+    </div>
+
+    <div id="market-indices-bar" class="indices-bar">
+      <div class="index-pill">加载A股核心指数...</div>
+    </div>
+
+    <div class="header-actions">
+      <span id="engine-badge" class="engine-badge" title="当前驱动引擎">⚡ 三维引擎就绪</span>
+      <button id="btn-open-settings" class="btn btn-secondary">⚙️ 模型与API设置</button>
+    </div>
+  </header>
+
+  <!-- Main Workspace Navigation Tabs -->
+  <nav class="main-tabs">
+    <button class="tab-btn active" data-tab="tab-analyze">🔍 个股三维深度分析 (量化 / PA价格行为 / 情绪)</button>
+    <button class="tab-btn" data-tab="tab-recommend">🎯 智能选股推荐雷达</button>
+    <button class="tab-btn" data-tab="tab-autotrader">⚡ 银河×同花顺 自动盯盘下单台</button>
+    <button class="tab-btn" data-tab="tab-backtest">📊 历史策略回测实验室 (胜率/盈亏/净值)</button>
+    <button class="tab-btn" data-tab="tab-chat">🤖 AI 投研 Agent 对话</button>
+  </nav>
+
+  <!-- TAB 1: Single Stock Deep Analysis -->
+  <main id="tab-analyze" class="tab-content active">
+    <div class="search-toolbar">
+      <div class="search-box">
+        <input
+          type="text"
+          id="stock-input"
+          placeholder="输入A股代码或名称，例如: 300750、002241、歌尔股份、贵州茅台、比亚迪..."
+          value="300750"
+        />
+        <button id="btn-analyze" class="btn btn-primary">🚀 三维深度诊断</button>
+      </div>
+      <div class="quick-chips" id="quick-stock-chips">
+        <span class="chip-label">热门标的：</span>
+        <button class="chip" data-code="300750">300750 宁德时代</button>
+        <button class="chip" data-code="002241">002241 歌尔股份</button>
+        <button class="chip" data-code="600519">600519 贵州茅台</button>
+        <button class="chip" data-code="002594">002594 比亚迪</button>
+        <button class="chip" data-code="300059">300059 东方财富</button>
+        <button class="chip" data-code="002371">002371 北方华创</button>
+        <button class="chip" data-code="300308">300308 中际旭创</button>
+      </div>
+    </div>
+
+    <!-- Stock Summary Header Card -->
+    <section id="stock-overview-card" class="card stock-hero-card">
+      <div class="stock-hero-left">
+        <div class="stock-title-row">
+          <h2 id="st-name">宁德时代</h2>
+          <span id="st-code" class="code-badge">300750</span>
+          <span id="st-sector" class="sector-badge">新能源/锂电</span>
+          <span id="st-source" class="source-tag">前复权行情</span>
+        </div>
+        <div class="price-row">
+          <span id="st-price" class="big-price">--</span>
+          <span id="st-change" class="price-change">--</span>
+          <span id="st-change-pct" class="price-change-pct">--</span>
+        </div>
+        <div class="quote-metrics-grid">
+          <div><label>今开 / 昨收</label><span id="st-open-prev">-- / --</span></div>
+          <div><label>最高 / 最低</label><span id="st-high-low">-- / --</span></div>
+          <div><label>量比 / 换手率</label><span id="st-vol-turnover">-- / --</span></div>
+          <div><label>主力净流入</label><span id="st-inflow">--</span></div>
+        </div>
+      </div>
+
+      <!-- Scores (Composite + 3 Pillars: Quant 40%, PA 30%, Sentiment 30%) -->
+      <div class="stock-hero-scores">
+        <div class="score-ring-box">
+          <div class="score-circle" id="score-composite">--</div>
+          <div class="score-label">三维综合分</div>
+        </div>
+        <div class="score-ring-box small">
+          <div class="score-circle tech" id="score-tech">--</div>
+          <div class="score-label">量化(40%)</div>
+        </div>
+        <div class="score-ring-box small">
+          <div class="score-circle pa" id="score-pa">--</div>
+          <div class="score-label">PA行为(30%)</div>
+        </div>
+        <div class="score-ring-box small">
+          <div class="score-circle sent" id="score-sent">--</div>
+          <div class="score-label">情绪(30%)</div>
+        </div>
+      </div>
+
+      <div class="stock-hero-plan">
+        <div class="action-badge-wrap">
+          <span class="plan-label">AI Agent 建仓与卖出执行方案</span>
+          <span id="tp-action" class="action-badge strong-buy">--</span>
+        </div>
+        <div class="plan-grid">
+          <div><label>📥 建仓价格建议 (头仓40% / 低吸60%)：</label><strong id="tp-entry" style="color:#38bdf8">--</strong></div>
+          <div><label>📤 止盈卖出建议 (T1减半 / T2清仓)：</label><strong id="tp-target" class="up-color">--</strong></div>
+          <div><label>🛡️ 保本卖出价 / 🚨 破位止损卖出价：</label><strong id="tp-stoploss" class="down-color">--</strong></div>
+          <div><label>⚖️ 建议总仓位 / 结构盈亏比：</label><strong id="tp-pos-rr">--</strong></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Charts & PA / Quant Details Grid -->
+    <div class="analysis-grid">
+      <!-- Left Column: Interactive K-Line + PA Demand/Supply Zones + MA + MACD -->
+      <div class="card chart-card">
+        <div class="card-header">
+          <h3>📊 前复权日K线 + PA供需区(订单块) + 均线系统 & MACD附图</h3>
+          <div class="chart-legend">
+            <span class="leg-ma5">● MA5</span>
+            <span class="leg-ma10">● MA10</span>
+            <span class="leg-ma20">● MA20</span>
+            <span class="leg-ma60">● MA60</span>
+            <span style="color:#34d399">■ PA需求区(低吸)</span>
+            <span style="color:#fb7185">■ PA供给区(阻力)</span>
+          </div>
+        </div>
+        <div class="canvas-container">
+          <canvas id="kline-canvas" width="840" height="440"></canvas>
+        </div>
+        <div id="chart-tooltip" class="chart-tooltip">
+          鼠标悬停K线可查看当日 开/高/低/收、均线及MACD详细数值；图中虚线与色带标示 PA 波段高低点及机构供需区
+        </div>
+      </div>
+
+      <!-- Right Column: Price Action (PA) & Quantitative Indicators Tabs/Cards -->
+      <div class="card tech-detail-card">
+        <div class="card-header">
+          <h3>🕯️ PA 价格行为学 (Price Action) & 量化矩阵</h3>
+          <span id="pa-rating-badge" class="sub-badge">--</span>
+        </div>
+
+        <!-- PA Structure & Al Brooks Setup Highlights -->
+        <div class="indicator-mini-grid">
+          <div class="ind-item"><label>PA 市场波段结构</label><span id="pa-structure">--</span></div>
+          <div class="ind-item"><label>Al Brooks 入场模型</label><span id="pa-setup">--</span></div>
+          <div class="ind-item"><label>PA 多头需求区 (Order Block)</label><span id="pa-demand" class="down-color">--</span></div>
+          <div class="ind-item"><label>PA 空头供给区 / 波段高点</label><span id="pa-supply" class="up-color">--</span></div>
+          <div class="ind-item"><label>MA5/MA20 & MACD</label><span id="ind-ma-macd">--</span></div>
+          <div class="ind-item"><label>RSI(14) / KDJ(J) / 量价</label><span id="ind-rsi-kdj">--</span></div>
+        </div>
+
+        <div class="signals-columns">
+          <div class="signal-box pa-box">
+            <h4>🕯️ PA 价格行为与裸K信号 (Al Brooks / Wyckoff)</h4>
+            <ul id="pa-signal-list"></ul>
+          </div>
+          <div class="signal-box bullish">
+            <h4>📈 量化技术多头信号</h4>
+            <ul id="tech-bull-list"></ul>
+          </div>
+          <div class="signal-box bearish">
+            <h4>⚠️ 结构风险与阻力提示</h4>
+            <ul id="tech-bear-list"></ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Row: AI Deep Research Report + Real-time News & Sentiment -->
+    <div class="bottom-grid">
+      <div class="card report-card">
+        <div class="card-header">
+          <h3>📑 Agent 三维深度投研报告 (量化 × PA价格行为 × 消息面)</h3>
+          <div id="tool-trace-pills" class="trace-pills"></div>
+        </div>
+        <div id="agent-report-content" class="markdown-body">
+          正在生成三维深度分析报告...
+        </div>
+      </div>
+
+      <div class="card news-card">
+        <div class="card-header">
+          <h3>📰 消息面与市场情绪追踪</h3>
+          <span id="sent-cycle-badge" class="sub-badge">--</span>
+        </div>
+        <div class="sentiment-summary-bar" id="sent-summary-bar"></div>
+        <div id="news-list-container" class="news-list"></div>
+      </div>
+    </div>
+  </main>
+
+  <!-- TAB 2: Smart Stock Recommendation Radar -->
+  <main id="tab-recommend" class="tab-content">
+    <div class="card recommend-toolbar-card">
+      <div class="rec-header-left">
+        <h2>🎯 A股全市场三维选股推荐雷达 (已剔除科创板 688/689)</h2>
+        <p>实时扫描整个沪深A股市场（沪市主板 + 深市主板 + 创业板，自动剔除科创板及ST股），结合 PA市场结构(HH/HL)、Al Brooks H1/H2买点、Pin Bar/吞没形态、均线MACD动量排序</p>
+      </div>
+      <div class="rec-controls">
+        <select id="rec-strategy-select" class="select-input">
+          <option value="limit_up" selected>🔥 引擎A：低位缩量首波龙 (A3 · 20日≤28% + 缩量≤0.95 · 冰点熔断 + V2锁利)</option>
+          <option value="chase_limit">⚡ 引擎B：昨涨停弱转强 (B2 · 09:25健康高开+1.5%~+3.5% · 昨量比≤2.2)</option>
+          <option value="sniper">🎯 高胜率PA+量化狙击策略 (防追高 + H2/需求区企稳 + T1/T2波段止盈)</option>
+        </select>
+        <input
+          type="text"
+          id="rec-custom-codes"
+          class="custom-codes-input"
+          placeholder="可选：自定义股票池(留空则扫描整个沪深A股，不含科创板)"
+        />
+        <button id="btn-run-recommend" class="btn btn-primary">⚡ 刷新实时买卖点 (今日锁池)</button>
+        <button id="btn-unlock-recommend" class="btn btn-secondary" title="解除今日固定标的池，重新全市场扫描换池">🔓 重新换池</button>
+      </div>
+    </div>
+
+    <div id="rec-regime-banner" class="regime-banner"></div>
+    <div id="rec-cards-grid" class="rec-cards-grid"></div>
+  </main>
+
+  <!-- TAB 3: Historical Strategy Backtest Lab -->
+  <main id="tab-backtest" class="tab-content">
+    <div class="card recommend-toolbar-card">
+      <div class="rec-header-left">
+        <h2>📊 A股历史无未来函数滚动回测实验室 (Walk-Forward Backtest)</h2>
+        <p>严格按历史每日收盘时点切片计算量化与 PA 价格行为评分，模拟 T+1 持仓、目标止盈、纪律止损及千分之一印花税佣金滑点成本</p>
+      </div>
+      <div class="rec-controls">
+        <select id="bt-strategy" class="select-input">
+          <option value="limit_up" selected>🔥 引擎A：低位缩量首波龙 (A3 · 20日≤28% + 缩量≤0.95 · 冰点熔断 + V2锁利)</option>
+          <option value="chase_limit">⚡ 引擎B：昨涨停弱转强 (B2 · 09:25健康高开+1.5%~+3.5% · 昨量比≤2.2)</option>
+          <option value="sniper">🎯 高胜率PA+量化狙击策略 (建仓价低吸 + T1/T2波段止盈与满期平仓)</option>
+        </select>
+        <select id="bt-topk" class="select-input">
+          <option value="1" selected>每日精选 Top 1 (独苗高胜率狙击)</option>
+          <option value="2">每日精选 Top 2 (双股均衡组合)</option>
+          <option value="3">每日精选 Top 3 (三股分散配置)</option>
+        </select>
+        <select id="bt-days" class="select-input">
+          <option value="25">回测过去 25 个交易日</option>
+          <option value="40" selected>回测过去 40 个交易日 (约2个月)</option>
+          <option value="60">回测过去 60 个交易日 (约1个季度)</option>
+        </select>
+        <select id="bt-hold" class="select-input">
+          <option value="1">持有 T+1 日 (超短线次日平仓)</option>
+          <option value="3" selected>持有 T+3 日 (短波段标准)</option>
+          <option value="5">持有 T+5 日 (周线波段)</option>
+          <option value="10">持有 T+10 日 (双周趋势)</option>
+        </select>
+        <select id="bt-tp-sl" class="select-input">
+          <option value="8.0,4.5" selected>止盈 +8.0% / 止损 -4.5%</option>
+          <option value="6.0,3.5">止盈 +6.0% / 止损 -3.5% (紧风控)</option>
+          <option value="12.0,6.0">止盈 +12.0% / 止损 -6.0% (宽波段)</option>
+        </select>
+        <button id="btn-run-backtest" class="btn btn-primary">🚀 开始历史回测</button>
+      </div>
+    </div>
+
+    <!-- Backtest Core Metrics Grid -->
+    <div id="bt-metrics-grid" class="indicator-mini-grid" style="grid-template-columns: repeat(4, 1fr); margin-bottom: 18px;">
+      <div class="ind-item"><label>🏆 策略胜率 (盈利/总笔数)</label><span id="bt-winrate" style="font-size:20px">--</span></div>
+      <div class="ind-item"><label>💰 策略累计净收益 (含交易费)</label><span id="bt-totalret" style="font-size:20px">--</span></div>
+      <div class="ind-item"><label>🚀 超额 Alpha (对比上证指数)</label><span id="bt-alpha" style="font-size:20px">--</span></div>
+      <div class="ind-item"><label>💵 10万元本金期末净值 (净赚)</label><span id="bt-capital" style="font-size:20px">--</span></div>
+      <div class="ind-item"><label>📈 平均单笔收益 (均盈 / 均亏)</label><span id="bt-avgtrade">--</span></div>
+      <div class="ind-item"><label>⚖️ 实战盈亏比 / 获利因子 (PF)</label><span id="bt-rr-pf">--</span></div>
+      <div class="ind-item"><label>🛡️ 区间最大回撤 (Max Drawdown)</label><span id="bt-mdd" class="down-color">--</span></div>
+      <div class="ind-item"><label>⚡ 年化夏普比率 (Sharpe Ratio)</label><span id="bt-sharpe">--</span></div>
+    </div>
+
+    <!-- Equity Curve Chart + Best/Worst Trade Highlights -->
+    <div class="analysis-grid" style="margin-bottom: 18px;">
+      <div class="card chart-card" style="margin-bottom: 0;">
+        <div class="card-header">
+          <h3>📈 策略累计资金净值曲线 vs 上证指数(000001)基准曲线 (初始净值 = 1.0000)</h3>
+          <div class="chart-legend">
+            <span style="color:#f43f5e">━ 策略组合净值 (红线)</span>
+            <span style="color:#38bdf8">┅ 上证指数基准净值 (蓝线)</span>
+          </div>
+        </div>
+        <div class="canvas-container">
+          <canvas id="bt-equity-canvas" width="840" height="300"></canvas>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom: 0;">
+        <div class="card-header">
+          <h3>🏅 回测规则说明与极值交易记录</h3>
+        </div>
+        <div id="bt-summary-box" style="font-size:13.5px; line-height:1.7;">
+          点击上方【🚀 开始历史回测】查看策略表现...
+        </div>
+      </div>
+    </div>
+
+    <!-- Detailed Historical Trade Log Table -->
+    <div class="card">
+      <div class="card-header">
+        <h3>📋 历史每日推荐买入与平仓交易明细流水 (最近 60 笔)</h3>
+      </div>
+      <div style="overflow-x:auto;" id="bt-tradelog-container" class="markdown-body">
+        等待回测运行...
+      </div>
+    </div>
+  </main>
+
+  <!-- TAB 4: AI Agent Interactive Chat -->
+  <main id="tab-chat" class="tab-content">
+    <div class="chat-layout">
+      <aside class="chat-sidebar card">
+        <h3>💡 常用投研指令模板</h3>
+        <p class="sidebar-hint">点击下方快捷问题，Agent 将自动调用量化、PA价格行为与新闻情绪工具解答：</p>
+        <div class="prompt-templates">
+          <button class="prompt-btn" data-prompt="用游资捉涨停&龙回头策略（盘中冲板突破+近10日涨停基因回踩分歧低吸）帮我筛选当前沪深A股最具爆发力的涨停潜力标的，并给出具体买卖点">
+            🔥 推荐【游资捉涨停 & 龙回头】爆发潜力股及买卖点
+          </button>
+          <button class="prompt-btn" data-prompt="用高胜率PA+量化狙击策略（防追高过滤+H2/需求区企稳+移动保本）帮我推荐今天最值得买入的股票，并给出具体建仓价和卖出价">
+            🎯 推荐【高胜率PA+量化狙击策略】今日金股及买卖点
+          </button>
+          <button class="prompt-btn" data-prompt="用PA价格行为学（HH+HL多头结构、Al Brooks 高2回踩、看涨Pin Bar、需求区支撑）帮我筛选当前最值得买入的A股标的">
+            🕯️ 用 PA 价格行为学筛选最佳买点标的
+          </button>
+          <button class="prompt-btn" data-prompt="帮我推荐今天量化技术面、PA价格行为和消息面三维共振最好的3只A股，并给出需求区买点和结构止损位">
+            🎯 推荐今日三维共振金股
+          </button>
+          <button class="prompt-btn" data-prompt="深度分析 002241 歌尔股份 和 002475 立讯精密 的PA市场结构、供需区、高1/高2买点及消息面">
+            ⚖️ 对比 歌尔股份 vs 立讯精密 (PA+量化)
+          </button>
+          <button class="prompt-btn" data-prompt="帮我诊断 300750 宁德时代 的PA波段高低点、多头需求区、Al Brooks周期以及MACD均线信号">
+            🔍 诊断 300750 宁德时代 PA结构与需求区
+          </button>
+          <button class="prompt-btn" data-prompt="当前大盘环境下适合用PA需求区回踩或高2(H2)低吸策略买哪些股票？请给出仓位建议">
+            🛡️ PA 需求区回踩 & H2 低吸选股
+          </button>
+        </div>
+      </aside>
+
+      <section class="chat-main card">
+        <div id="chat-messages" class="chat-messages">
+          <div class="message assistant">
+            <div class="msg-avatar">🤖</div>
+            <div class="msg-bubble">
+              <strong>你好！我是你的 A股【量化 × PA价格行为学 × 消息情绪】三维投研 Agent。</strong><br />
+              我可以实时为你调用以下四大核心工具：<br />
+              1️⃣ <code>analyze_price_action</code>：识别 PA 市场波段结构（HH/HL、BOS/CHoCH、2B破底翻）、Al Brooks 周期与高1/高2（H1/H2）顺势回撤买点、Pin Bar/吞没/孕线、机构需求区（Demand Zone）与供给区；<br />
+              2️⃣ <code>compute_technical_indicators</code>：诊断 MA5/10/20/60、MACD、RSI、KDJ、BOLL 与量价关系；<br />
+              3️⃣ <code>analyze_news_sentiment</code>：抓取个股最新资讯、研报与公告，量化多空情绪与催化剂；<br />
+              4️⃣ <code>screen_recommendations</code>：按【三维综合 / PA价格行为 / 量化突破 / 消息催化 / 需求区低吸】五大策略选股。<br /><br />
+              你可以直接输入股票代码/名称，或向我提问 PA 价格行为与选股策略！
+            </div>
+          </div>
+        </div>
+        <div class="chat-input-bar">
+          <input
+            type="text"
+            id="chat-input"
+            placeholder="输入你的问题，如：分析歌尔股份的PA结构、需求区和Pin Bar信号..."
+          />
+          <button id="btn-send-chat" class="btn btn-primary">发送指令</button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- TAB 5: Galaxy Securities x Tonghuashun Auto-Trader & Execution Center -->
+  <main id="tab-autotrader" class="tab-content">
+    <div class="card recommend-toolbar-card">
+      <div class="rec-header-left">
+        <h2>⚡ Mac 原生同花顺 (/Applications/同花顺.app) × 银河证券 自动盯盘与下单托管台</h2>
+        <p>
+          专为您的 <strong>纯 Mac 环境（零 Windows 依赖）</strong> 定制：实时监控今日锁定靶向池的从容买点（-2.8%~+6.2%）自动限价建仓，并在 T+1 自动盯盘执行【T1减半仓推保本 · 连板顺势锁仓 · T2目标清仓 · 破位纪律止损】。一旦触发买卖信号，Agent 直接自动唤醒您 Mac 本机已安装的 <code>/Applications/同花顺.app</code>、通过键盘精灵自动切入目标股票、将代码/价格写入剪贴板并弹出 Mac 原生通知与语音播报！
+        </p>
+      </div>
+      <div class="rec-controls" style="flex-wrap:wrap;gap:10px;">
+        <select id="at-mode" class="select-input">
+          <option value="paper_auto">🟢 Mac全自动盯盘 + 自动唤醒本机同花顺.app切股填单 (推荐)</option>
+          <option value="semi_auto">🟡 半自动确认模式 (Agent先算好买单挂起，您点确认后唤醒Mac同花顺)</option>
+          <option value="broker_auto">🔴 外部实盘桥接直发模式 (转发至 8899 桥接网关)</option>
+        </select>
+        <select id="at-channel" class="select-input">
+          <option value="mac_ths_native" selected>🍎 Mac 原生同花顺客户端 (/Applications/同花顺.app 直连 · 零Windows)</option>
+          <option value="local_only">💻 仅 Mac 本地 1:1 实盘托管账本 + 语音播报 (不弹窗)</option>
+          <option value="ths_xiadan">📲 外部同花顺桥接网关 (8899端口)</option>
+          <option value="galaxy_qmt">🚀 外部银河证券 miniQMT 柜台网关 (8899端口)</option>
+        </select>
+        <select id="at-strategy" class="select-input">
+          <option value="dual_dragon" selected>🔥⚡ 双引擎并行：引擎A低位缩量首波龙(A3) + 引擎B昨涨停弱转强(B2) [推荐]</option>
+          <option value="limit_up">🔥 绑定策略：引擎A·低位缩量首波龙 (A3 · 20日≤28% + 缩量≤0.95)</option>
+          <option value="chase_limit">⚡ 绑定策略：引擎B·昨涨停弱转强 (B2 · 09:25健康高开+1.5%~+3.5% · 昨量比≤2.2)</option>
+          <option value="sniper">🎯 绑定策略：高胜率PA+量化狙击策略</option>
+        </select>
+        <select id="at-entry-window" class="select-input">
+          <option value="golden_dual" selected>⏰ 黄金双窗买点 (10:00-10:35 & 14:00-14:57 · 14点自动补扫午后龙)</option>
+          <option value="tail_only">🌙 仅午盘确定性潜伏 (14:00-14:57 形态定型再买)</option>
+          <option value="morning_only">☀️ 仅上午承接确认 (10:00-10:35 站稳均线再买)</option>
+          <option value="anytime">⚡ 全时段允许开仓 (不限盘中时段)</option>
+        </select>
+        <select id="at-budget" class="select-input">
+          <option value="15000">单笔上限: 1.5 万元/只</option>
+          <option value="25000" selected>单笔上限: 2.5 万元/只</option>
+          <option value="35000">单笔上限: 3.5 万元/只</option>
+          <option value="50000">单笔上限: 5.0 万元/只</option>
+        </select>
+        <select id="at-maxpos" class="select-input">
+          <option value="2">最多同时持仓 2 只</option>
+          <option value="3" selected>最多同时持仓 3 只</option>
+          <option value="4">最多同时持仓 4 只</option>
+          <option value="5">最多同时持仓 5 只</option>
+        </select>
+        <label style="display:flex;align-items:center;gap:5px;font-size:12.5px;color:#cbd5e1;cursor:pointer;">
+          <input type="checkbox" id="at-enforce-t1" checked /> 严格执行A股T+1交收
+        </label>
+        <label style="display:flex;align-items:center;gap:5px;font-size:12.5px;color:#cbd5e1;cursor:pointer;">
+          <input type="checkbox" id="at-voice" checked /> 买卖信号Mac语音播报
+        </label>
+        <button id="btn-at-sync-ths" class="btn btn-primary" style="background:linear-gradient(135deg,#10b981,#059669);">🍎 同步Mac同花顺实时持仓</button>
+        <button id="btn-at-patrol" class="btn btn-primary">⚡ 立即巡检并自动捕捉买卖点</button>
+        <button id="btn-at-timer" class="btn btn-secondary">⏱️ 开启每20秒自动盯盘</button>
+        <button id="btn-at-reset" class="btn btn-secondary" title="重置托管账户初始资金为10万元">🔄 重置账户</button>
+      </div>
+    </div>
+
+    <div id="at-status-banner" class="regime-banner">
+      🤖 正在加载银河证券×同花顺自动托管状态...
+    </div>
+
+    <!-- Account Summary Metric Cards (Compact 3-Column Grid) -->
+    <div class="indicator-mini-grid" style="grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 16px;">
+      <div class="ind-item" style="padding: 14px 18px;">
+        <label>💰 托管总资产 / 累计净盈亏</label>
+        <span id="at-total-assets" style="font-size: 19px; font-weight: 700; margin-top: 4px; display: block;">100,000.00 元</span>
+      </div>
+      <div class="ind-item" style="padding: 14px 18px;">
+        <label>💵 可用资金 / 当前持仓市值</label>
+        <span id="at-cash-mv" style="font-size: 17px; font-weight: 700; margin-top: 4px; display: block;">100,000.00 / 0.00 元</span>
+      </div>
+      <div class="ind-item" style="padding: 14px 18px;">
+        <label>🛡️ 当前持仓只数 / 今日已建仓次数</label>
+        <span id="at-pos-count" style="font-size: 17px; font-weight: 700; margin-top: 4px; display: block;">0 / 3 只 (今日买 0 次)</span>
+      </div>
+    </div>
+
+    <!-- Pending Orders Queue (for Semi-Auto Mode) -->
+    <div id="at-pending-section" class="card" style="margin-bottom:16px;display:none;">
+      <h3 style="color:#fbbf24;margin-bottom:10px;">🔔 待您确认执行的委托单（半自动模式 — 点击确认即成交并转发同花顺/银河）</h3>
+      <div id="at-pending-container" class="table-responsive"></div>
+    </div>
+
+    <!-- Current Active Positions Table -->
+    <div class="card" style="margin-bottom:16px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+        <h3>🛡️ 当前实时持仓与 T+1 自动盯盘止盈/锁仓/止损监控表</h3>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <button id="btn-at-toggle-cal" class="btn btn-secondary" style="padding:4px 10px;font-size:12px;">✏️ 手动校准实盘持仓/资金</button>
+          <span id="at-last-patrol-time" style="font-size:12px;color:#94a3b8;">最近巡检: --</span>
+        </div>
+      </div>
+      <div id="at-calibrate-box" style="display:none;margin-bottom:12px;padding:12px;background:rgba(15,23,42,0.7);border:1px solid rgba(56,189,248,0.3);border-radius:8px;">
+        <div style="font-size:12.5px;color:#38bdf8;margin-bottom:6px;font-weight:700;">✏️ 快速校准银河证券实盘持仓（每行一只：<code>代码,股数,成本价</code>，点击确认后立即重算全部 T1/T2 止盈与止损线）</div>
+        <textarea id="at-cal-text" rows="4" style="width:100%;background:#0f172a;color:#e2e8f0;border:1px solid #334155;border-radius:6px;padding:8px;font-family:monospace;font-size:12.5px;" placeholder="000158,1500,13.373&#10;002148,1900,9.403&#10;603928,1900,12.473"></textarea>
+        <div style="display:flex;align-items:center;gap:10px;margin-top:8px;flex-wrap:wrap;">
+          <label style="font-size:12.5px;color:#cbd5e1;">可用资金(元):
+            <input type="number" id="at-cal-cash" step="0.01" class="custom-codes-input" style="width:130px;padding:4px 8px;margin-left:4px;" value="837.91" />
+          </label>
+          <button id="btn-at-submit-cal" class="btn btn-primary" style="padding:5px 14px;font-size:12.5px;">✅ 立即校准并重算止盈止损</button>
+        </div>
+      </div>
+      <div id="at-positions-container" class="table-responsive">
+        <p style="color:#94a3b8;">当前暂无持仓，点击上方【🍎 同步Mac同花顺实时持仓】或【⚡ 立即巡检并自动捕捉买卖点】即可加载并盯盘。</p>
+      </div>
+    </div>
+
+    <!-- Pushed BUY/SELL Signal Notification Log (Collapsible, Separate from Real Fills) -->
+    <div class="card" style="margin-bottom:16px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <h3>🔔 已推送买卖提醒记录</h3>
+          <span id="at-alerts-count" style="font-size:11.5px;padding:2px 8px;border-radius:10px;background:rgba(56,189,248,0.14);color:#38bdf8;font-weight:700;">0 条</span>
+          <span style="font-size:12px;color:#94a3b8;">仅记录 Agent 触发推送过的买点/止盈/止损提醒（不混入同花顺实盘成交）</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <button id="btn-at-toggle-alerts" class="btn btn-secondary" style="padding:4px 10px;font-size:12px;">🔽 收起/展开</button>
+          <button id="btn-at-clear-alerts" class="btn btn-secondary" style="padding:4px 10px;font-size:12px;">🧹 清空已读</button>
+        </div>
+      </div>
+      <div id="at-alerts-container" class="table-responsive" style="max-height:260px;overflow-y:auto;">
+        <p style="color:#94a3b8;font-size:12.5px;">暂无已推送的买卖信号提醒（交易时段每 45 秒后台自动巡检，触发买点/止盈/止损将自动记录于此）</p>
+      </div>
+    </div>
+
+    <!-- Real Tonghuashun Execution Records Only -->
+    <div class="card" style="margin-bottom:16px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+        <h3>🍎 同花顺实盘实际交易记录</h3>
+        <span style="font-size:12px;color:#94a3b8;">仅直读本机 Mac 同花顺银河证券真实成交记录（不含模拟委托）</span>
+      </div>
+      <div id="at-history-container" class="table-responsive">
+        <p style="color:#94a3b8;">正在读取同花顺实盘实际交易记录...</p>
+      </div>
+    </div>
+
+    <!-- Mac Native Tonghuashun Bridge Guide -->
+    <div class="card">
+        <h3 style="margin-bottom:10px;">🍎 纯 Mac 环境（无 Windows）如何与本机【同花顺.app + 银河证券】无缝协同下单？</h3>
+        <div style="font-size:12.5px;line-height:1.72;color:#cbd5e1;">
+          <p style="margin-bottom:8px;">
+            <strong style="color:#34d399;">✅ 1. 检测到您的 Mac 已安装原生 <code>/Applications/同花顺.app</code>（版本 5.3.5 · 内置 <code>bundle4Trade</code> 委托模块）</strong><br/>
+            您完全不需要 Windows 电脑或虚拟机！保持上方默认通道 <strong>【🍎 Mac 原生同花顺客户端 (/Applications/同花顺.app 直连)】</strong> 即可。
+          </p>
+          <p style="margin-bottom:8px;">
+            <strong style="color:#60a5fa;">⚡ 2. 盘中全自动盯盘 + 一键唤醒 Mac 同花顺切股填单流程：</strong><br/>
+            • 当 Agent 在 <code>-2.8% ~ +6.2%</code> 从容下单带捕捉到今日锁定金股买点（或您点击任何股票的 <strong>【🍎 唤醒Mac同花顺下单】</strong> / <strong>【⚡ 一键委托买入】</strong>）时：<br/>
+            • <strong>第①步（本地 1:1 记账与 T+1 盯盘）</strong>：Agent 自动按五重风控锁计算 100 股整手股数与建议限价，记入托管持仓并开始 24 小时盯盘（T1 减半推保本 / 涨停顺势锁仓 / T2 清仓 / 破位止损）；<br/>
+            • <strong>第②步（自动操控 Mac 同花顺）</strong>：Agent 通过 macOS 原生 <code>osascript</code> 自动将您的 <strong>Mac 同花顺.app</strong> 切换到前台，自动通过键盘精灵输入 6 位股票代码并回车直达该股分时与委托面板，同时把代码写入 Mac 剪贴板；<br/>
+            • <strong>第③步（右上角横幅 + 语音播报）</strong>：Mac 右上角弹出原生通知横幅并语音播报精确到分的<strong>【建议限价 × 委托股数】</strong>，您在同花顺内按回车确认即可完成实盘报单！
+          </p>
+          <p style="margin-bottom:0;">
+            <strong style="color:#fbbf24;">🔒 3. 首次使用小贴士（赋予 Mac 辅助键盘输入权限）：</strong><br/>
+            若希望 Agent 自动帮您在 Mac 同花顺里敲入 6 位股票代码并跳转，请在 macOS 弹出权限提示时允许 <code>终端 / Python / osascript</code> 的【辅助功能 (Accessibility)】权限；即使不开启该权限，代码也会 100% 自动复制到剪贴板并唤醒同花顺，您按 <code>⌘+V</code> 即可秒切股票！
+          </p>
+        </div>
+      </div>
+  </main>
+
+  <!-- LLM Settings Modal -->
+  <div id="settings-modal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>⚙️ AI 大模型与 API 引擎配置</h3>
+        <button id="btn-close-settings" class="btn-icon">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-desc">
+          本系统内置<strong>A股量化+PA价格行为+情绪专家引擎</strong>，无需API Key即可开箱即用。若配置 Gemini 或 DeepSeek / 通义千问 / OpenAI API Key，Agent 将使用大模型结合实时三维工具输出深度研报。
+        </p>
+        <div class="form-group">
+          <label>首选驱动引擎 (Provider)</label>
+          <select id="cfg-provider" class="select-input full-width">
+            <option value="auto">自动选择 (优先使用已配置的 LLM API，否则使用内置三维专家引擎)</option>
+            <option value="gemini">Google Gemini API</option>
+            <option value="openai">OpenAI 兼容接口 (DeepSeek / 通义千问 Qwen / GPT)</option>
+            <option value="builtin">仅使用内置量化+PA+情绪专家引擎 (零延迟)</option>
+          </select>
+        </div>
+        <hr class="divider" />
+        <h4>选项 A：Google Gemini 配置</h4>
+        <div class="form-group">
+          <label>Gemini API Key</label>
+          <input type="password" id="cfg-gemini-key" placeholder="AIzaSy..." />
+        </div>
+        <div class="form-group">
+          <label>Gemini 模型名称</label>
+          <input type="text" id="cfg-gemini-model" value="gemini-2.5-flash" />
+        </div>
+        <hr class="divider" />
+        <h4>选项 B：DeepSeek / Qwen / OpenAI 兼容接口</h4>
+        <div class="form-group">
+          <label>API Base URL</label>
+          <input type="text" id="cfg-openai-url" value="https://api.deepseek.com/v1" />
+        </div>
+        <div class="form-group">
+          <label>API Key</label>
+          <input type="password" id="cfg-openai-key" placeholder="sk-..." />
+        </div>
+        <div class="form-group">
+          <label>模型名称 (如 deepseek-chat, qwen-plus, gpt-4o)</label>
+          <input type="text" id="cfg-openai-model" value="deepseek-chat" />
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="btn-save-settings" class="btn btn-primary">💾 保存配置</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/app.js?v=20261119"></script>
+</body>
+</html>

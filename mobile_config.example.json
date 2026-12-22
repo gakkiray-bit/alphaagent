@@ -1,0 +1,8 @@
+{
+  "password_salt": "",
+  "password_hash": "",
+  "secret_key": "",
+  "push_enabled": false,
+  "push_channel": "dingtalk",
+  "webhook_url": "https://oapi.dingtalk.com/robot/send?access_token=YOUR_ACCESS_TOKEN"
+}

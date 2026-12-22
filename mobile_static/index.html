@@ -1,0 +1,1167 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="AlphaPulse" />
+  <meta name="theme-color" content="#0b1120" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="apple-touch-icon" href="/icon.svg" />
+  <title>AlphaPulse A股智投 · 手机版</title>
+  <style>
+    :root {
+      --bg: #050914;
+      --card: rgba(13, 22, 42, 0.86);
+      --card2: rgba(19, 31, 58, 0.88);
+      --border: rgba(56, 189, 248, 0.18);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --up: #fb7185;
+      --down: #34d399;
+      --blue: #38bdf8;
+      --gold: #fbbf24;
+      --accent: linear-gradient(135deg, #0284c7, #2563eb);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(ellipse 90% 35% at 50% -5%, rgba(14, 165, 233, 0.16), transparent 70%),
+        linear-gradient(rgba(56, 189, 248, 0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(56, 189, 248, 0.025) 1px, transparent 1px);
+      background-size: 100% 100%, 26px 26px, 26px 26px;
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;
+      font-size: 14px;
+      line-height: 1.45;
+      padding-bottom: calc(74px + env(safe-area-inset-bottom));
+      min-height: 100vh;
+      font-variant-numeric: tabular-nums;
+      -webkit-font-smoothing: antialiased;
+    }
+    .up { color: var(--up); }
+    .down { color: var(--down); }
+    .blue { color: var(--blue); }
+    .gold { color: var(--gold); }
+    .muted { color: var(--muted); }
+    .hidden { display: none !important; }
+
+    /* Top App Header */
+    .top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(11, 17, 32, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: calc(10px + env(safe-area-inset-top)) 14px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .brand { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 16px; }
+    .brand-dot { width: 8px; height: 8px; border-radius: 50%; background: #10b981; box-shadow: 0 0 8px #10b981; }
+    .top-sub { font-size: 11px; color: var(--muted); }
+
+    /* Containers & Cards */
+    .page { padding: 12px 12px 16px; max-width: 560px; margin: 0 auto; }
+    .card {
+      background: var(--card);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 13px 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    }
+    .card-title {
+      font-size: 14.5px;
+      font-weight: 700;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      letter-spacing: 0.2px;
+    }
+
+    /* 2x2 KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+      margin-bottom: 12px;
+    }
+    .kpi-box {
+      background: linear-gradient(145deg, rgba(16, 28, 54, 0.9), rgba(9, 16, 32, 0.94));
+      border: 1px solid var(--border);
+      border-top: 2px solid rgba(56, 189, 248, 0.45);
+      border-radius: 12px;
+      padding: 11px 12px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
+    }
+    .kpi-label { font-size: 11.5px; color: var(--muted); margin-bottom: 4px; }
+    .kpi-val { font-size: 17px; font-weight: 800; letter-spacing: -0.2px; }
+    .kpi-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+    /* Buttons & Inputs */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      border: none;
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #fff;
+      background: var(--accent);
+      cursor: pointer;
+    }
+    .btn:active { opacity: 0.85; transform: scale(0.98); }
+    .btn:disabled { opacity: 0.55; }
+    .btn-sm { padding: 6px 11px; font-size: 12px; border-radius: 8px; }
+    .btn-green { background: linear-gradient(135deg, #10b981, #059669); }
+    .btn-ghost { background: var(--card2); border: 1px solid var(--border); color: var(--text); }
+    .btn-danger { background: linear-gradient(135deg, #ef4444, #dc2626); }
+    .btn-block { width: 100%; }
+
+    .input, .select {
+      width: 100%;
+      background: #0f172a;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 14px;
+      outline: none;
+    }
+    .input:focus, .select:focus { border-color: var(--blue); }
+
+    /* Holding / Stock Mobile Card */
+    .stock-item {
+      background: var(--card2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+    .stock-item:last-child { margin-bottom: 0; }
+    .stock-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 8px;
+    }
+    .stock-name { font-size: 15.5px; font-weight: 800; }
+    .stock-code { font-size: 11.5px; color: var(--muted); font-family: ui-monospace, monospace; margin-left: 4px; }
+    .stock-price { font-size: 16px; font-weight: 800; text-align: right; }
+    .stock-meta {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      padding: 8px 0;
+      border-top: 1px dashed rgba(148, 163, 184, 0.15);
+      border-bottom: 1px dashed rgba(148, 163, 184, 0.15);
+      font-size: 11.5px;
+    }
+    .meta-lbl { color: var(--muted); font-size: 10.5px; }
+    .meta-val { font-weight: 700; margin-top: 1px; }
+    .stock-foot {
+      margin-top: 8px;
+      font-size: 11.5px;
+      color: #cbd5e1;
+      line-height: 1.5;
+    }
+    .pill {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 5px;
+      font-size: 11px;
+      font-weight: 600;
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--blue);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+    }
+    .pill-gold {
+      background: rgba(251, 191, 36, 0.12);
+      color: var(--gold);
+      border: 1px solid rgba(251, 191, 36, 0.32);
+      margin: 2px 4px 2px 0;
+    }
+    .pill-green {
+      background: rgba(52, 211, 153, 0.12);
+      color: var(--down);
+      border: 1px solid rgba(52, 211, 153, 0.32);
+    }
+
+    /* Banner */
+    .banner {
+      background: rgba(14, 165, 233, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-size: 12px;
+      color: #cbd5e1;
+      margin-bottom: 11px;
+    }
+
+    /* Trade History Day Group */
+    .day-hdr {
+      background: rgba(30, 41, 59, 0.9);
+      border-left: 3px solid var(--blue);
+      border-radius: 8px;
+      padding: 7px 10px;
+      margin: 10px 0 6px;
+      font-size: 12px;
+    }
+    .fill-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 4px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.1);
+      font-size: 12.5px;
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 60;
+      background: rgba(15, 23, 42, 0.96);
+      backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 6px 4px calc(8px + env(safe-area-inset-bottom));
+    }
+    .nav-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 0;
+      cursor: pointer;
+    }
+    .nav-btn .ico { font-size: 19px; line-height: 1; }
+    .nav-btn.active { color: var(--blue); }
+
+    /* Login Lock Screen */
+    .login-wrap {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .login-box {
+      width: 100%;
+      max-width: 360px;
+      background: var(--card);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      border-radius: 18px;
+      padding: 26px 20px;
+      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.45);
+    }
+    .login-title { font-size: 20px; font-weight: 800; text-align: center; margin-bottom: 6px; }
+    .login-desc { font-size: 12.5px; color: var(--muted); text-align: center; margin-bottom: 20px; }
+    .form-row { margin-bottom: 12px; }
+    .form-row label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; }
+  </style>
+</head>
+<body>
+  <!-- LOGIN GATE -->
+  <div id="login-screen" class="login-wrap">
+    <div class="login-box">
+      <div style="text-align:center;font-size:36px;margin-bottom:8px;">📈</div>
+      <div class="login-title">AlphaPulse A股智投</div>
+      <div class="login-desc">独立手机安全版 · 请输入访问口令查看实盘持仓与策略</div>
+      <div class="form-row">
+        <input id="login-pwd" type="password" class="input" placeholder="输入访问口令" autocomplete="current-password" />
+      </div>
+      <button id="btn-login" class="btn btn-block" onclick="doLogin()">🔐 解锁进入</button>
+      <div id="login-err" style="color:var(--up);font-size:12px;text-align:center;margin-top:10px;min-height:18px;"></div>
+    </div>
+  </div>
+
+  <!-- MAIN MOBILE APP -->
+  <div id="app-shell" class="hidden">
+    <header class="top-bar">
+      <div>
+        <div class="brand"><span class="brand-dot"></span>AlphaPulse 手机版</div>
+        <div class="top-sub" id="top-market-line">连接 Mac 同花顺实时直读中...</div>
+      </div>
+      <button class="btn btn-green btn-sm" id="btn-top-sync" onclick="syncMacThs()">🔄 同步</button>
+    </header>
+
+    <!-- TAB 1: HOLDINGS & AUTO-TRADER CONSOLE -->
+    <main id="tab-holdings" class="page">
+      <!-- ⚡ Mac 原生同花顺 × 银河证券 自动盯盘托管台 -->
+      <div class="card" style="border-color:rgba(59,130,246,0.35);background:linear-gradient(180deg,rgba(23,37,84,0.38),var(--card));">
+        <div class="card-title" style="margin-bottom:8px;">
+          <span>⚡ 银河×同花顺 自动盯盘托管台</span>
+          <button class="btn btn-ghost btn-sm" id="btn-m-toggle-cfg" onclick="toggleMobileConsoleCfg()" style="padding:3px 9px;font-size:11px;">⚙️ 策略配置 ▾</button>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:8px;">
+          <button class="btn btn-sm" id="btn-m-patrol" onclick="runMobilePatrol()" style="padding:9px 8px;font-size:12.5px;">⚡ 立即巡检买卖点</button>
+          <button class="btn btn-green btn-sm" id="btn-m-sync-main" onclick="syncMacThs()" style="padding:9px 8px;font-size:12.5px;">🍎 同步Mac同花顺</button>
+        </div>
+        <div style="display:flex;gap:7px;align-items:center;">
+          <button class="btn btn-ghost btn-sm" id="btn-m-auto-loop" onclick="toggleMobileAutoPatrol()" style="flex:1;padding:7px 8px;font-size:12px;">⏱️ 开启每20秒自动盯盘</button>
+          <span id="m-bridge-pill" class="pill pill-green" style="white-space:nowrap;">🟢 Mac同花顺直连</span>
+        </div>
+
+        <div id="m-console-cfg" class="hidden" style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border);">
+          <div class="form-row">
+            <label>绑定选股策略</label>
+            <select id="m-at-strategy" class="select" onchange="saveMobileAutoConfig()">
+              <option value="dual_dragon">🔥⚡ 双引擎并行 (引擎A首波龙A3 + 引擎B弱转强B2)</option>
+              <option value="limit_up">🔥 引擎A：低位缩量首波龙 (A3 · 20日≤28% + 缩量≤0.95)</option>
+              <option value="chase_limit">⚡ 引擎B：昨涨停弱转强 (B2 · 09:25高开+1.5%~+3.5% · 昨量比≤2.2)</option>
+              <option value="sniper">🎯 高胜率 PA+量化狙击策略</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label>买点开仓窗口</label>
+            <select id="m-at-window" class="select" onchange="saveMobileAutoConfig()">
+              <option value="golden_dual">⏰ 黄金双窗买点 (10:00-10:35 &amp; 14:00-14:57 · 10/14点自动换池)</option>
+              <option value="morning_only">☀️ 仅上午承接确认窗 (10:00-10:35)</option>
+              <option value="anytime">⚡ 全时段允许开仓 (不限时段)</option>
+            </select>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
+            <div>
+              <label style="display:block;font-size:11.5px;color:var(--muted);margin-bottom:4px;">单笔上限</label>
+              <select id="m-at-max-single" class="select" onchange="saveMobileAutoConfig()">
+                <option value="15000">1.5 万元/只</option>
+                <option value="20000">2.0 万元/只</option>
+                <option value="25000">2.5 万元/只</option>
+                <option value="35000">3.5 万元/只</option>
+                <option value="50000">5.0 万元/只</option>
+              </select>
+            </div>
+            <div>
+              <label style="display:block;font-size:11.5px;color:var(--muted);margin-bottom:4px;">最多同时持仓</label>
+              <select id="m-at-max-pos" class="select" onchange="saveMobileAutoConfig()">
+                <option value="2">最多 2 只</option>
+                <option value="3">最多 3 只</option>
+                <option value="4">最多 4 只</option>
+                <option value="5">最多 5 只</option>
+              </select>
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;">
+            <label style="display:flex;align-items:center;gap:6px;margin:0;color:var(--text);">
+              <input type="checkbox" id="m-at-t1" onchange="saveMobileAutoConfig()" style="width:16px;height:16px;" />
+              严格执行 A 股 T+1 交收
+            </label>
+            <span id="m-at-cfg-msg" class="muted" style="font-size:11px;"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-box">
+          <div class="kpi-label">💰 托管总资产 (11月起)</div>
+          <div class="kpi-val" id="m-assets">--</div>
+          <div class="kpi-sub" id="m-total-pnl">累计净盈亏 --</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-label">📊 当日盈亏 / 历史胜负</div>
+          <div class="kpi-val" id="m-day-pnl">--</div>
+          <div class="kpi-sub" id="m-pos-cnt">持仓 -- 只</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-label">💵 可用资金</div>
+          <div class="kpi-val" id="m-cash">--</div>
+          <div class="kpi-sub" id="m-mv">持仓市值 --</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-label">⚡ 最近巡检</div>
+          <div class="kpi-val" style="font-size:14px;color:var(--down);" id="m-sync-time">--</div>
+          <div class="kpi-sub" id="m-winloss-sub">历史 --胜/--负</div>
+        </div>
+      </div>
+
+      <div id="m-summary-banner" class="banner">正在读取 Mac 同花顺最新持仓...</div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>🛡️ 当前实时持仓与止盈止损</span>
+          <span class="muted" style="font-size:11px;">T+1 盯盘线</span>
+        </div>
+        <div id="m-positions-list">
+          <div class="muted" style="text-align:center;padding:18px 0;">加载持仓中...</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>🔔 已推送买卖提醒记录</span>
+          <span class="pill" id="m-alerts-cnt">0 条</span>
+        </div>
+        <div id="m-alerts-list">
+          <div class="muted" style="text-align:center;padding:12px 0;font-size:12px;">暂无已推送买卖信号（交易时段后台自动巡检触发）</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>🍎 同花顺实盘实际交易记录</span>
+          <span class="muted" style="font-size:11px;">仅真实成交</span>
+        </div>
+        <div id="m-fills-list">
+          <div class="muted" style="text-align:center;padding:14px 0;">加载交易记录中...</div>
+        </div>
+      </div>
+    </main>
+
+    <!-- TAB 2: RECOMMEND RADAR -->
+    <main id="tab-radar" class="page hidden">
+      <div class="card">
+        <div class="card-title">🎯 全市场智能选股雷达</div>
+        <div class="form-row">
+          <select id="m-rec-strategy" class="select">
+            <option value="limit_up">🔥 引擎A：低位缩量首波龙 (A3)</option>
+            <option value="chase_limit">⚡ 引擎B：昨涨停弱转强 (B2)</option>
+            <option value="sniper">🎯 高胜率 PA+量化狙击策略</option>
+          </select>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-block" id="btn-m-rec" onclick="loadMobileRecommend(false)">⚡ 刷新实时买卖点</button>
+          <button class="btn btn-ghost" style="white-space:nowrap;" onclick="loadMobileRecommend(true)">🔓 换池</button>
+        </div>
+      </div>
+      <div id="m-rec-banner" class="banner hidden"></div>
+      <div id="m-rec-list">
+        <div class="card muted" style="text-align:center;padding:24px 12px;">点击上方「刷新实时买卖点」加载今日锁定 Top 6 标的</div>
+      </div>
+    </main>
+
+    <!-- TAB 3: SINGLE STOCK ANALYSIS -->
+    <main id="tab-analyze" class="page hidden">
+      <div class="card">
+        <div class="card-title">🔍 个股三维深度诊股</div>
+        <div style="display:flex;gap:8px;">
+          <input id="m-stock-q" class="input" placeholder="输入代码或名称，如 603078 / 江化微" />
+          <button class="btn" style="white-space:nowrap;" id="btn-m-analyze" onclick="runMobileAnalyze()">诊股</button>
+        </div>
+      </div>
+      <div id="m-analyze-result">
+        <div class="card muted" style="text-align:center;padding:24px 12px;">输入沪深 A 股代码或名称，查看量化 + PA 价格行为 + 情绪三维研判与买卖计划</div>
+      </div>
+    </main>
+
+    <!-- TAB 4: BACKTEST & PUSH SETTINGS -->
+    <main id="tab-settings" class="page hidden">
+      <div class="card">
+        <div class="card-title">📊 历史策略回测快查 (近40天)</div>
+        <div class="form-row">
+          <select id="m-bt-strategy" class="select">
+            <option value="limit_up">🔥 引擎A：低位缩量首波龙 (A3)</option>
+            <option value="chase_limit">⚡ 引擎B：昨涨停弱转强 (B2)</option>
+            <option value="sniper">🎯 高胜率 PA+量化狙击策略</option>
+          </select>
+        </div>
+        <button class="btn btn-block" id="btn-m-bt" onclick="runMobileBacktest()">🚀 运行近 40 天无未来函数回测</button>
+        <div id="m-bt-result" style="margin-top:12px;"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">🔔 飞书 / 钉钉 / 企业微信 信号推送</div>
+        <div class="form-row">
+          <label>推送渠道</label>
+          <select id="cfg-push-channel" class="select">
+            <option value="feishu">飞书群机器人 (Feishu Webhook)</option>
+            <option value="dingtalk">钉钉群机器人 (DingTalk Webhook)</option>
+            <option value="wecom">企业微信群机器人 (WeCom Webhook)</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label>机器人 Webhook 地址</label>
+          <input id="cfg-webhook-url" class="input" placeholder="https://open.feishu.cn/open-apis/bot/v2/hook/..." />
+        </div>
+        <div class="form-row" style="display:flex;align-items:center;gap:8px;">
+          <input type="checkbox" id="cfg-push-enabled" style="width:18px;height:18px;" />
+          <label for="cfg-push-enabled" style="margin:0;color:var(--text);font-size:13px;">开启盘中买卖/止盈/止损信号自动推送</label>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-green btn-block" onclick="saveMobileConfig()">💾 保存推送设置</button>
+          <button class="btn btn-ghost" style="white-space:nowrap;" onclick="testMobilePush()">📨 测试推送</button>
+        </div>
+        <div id="cfg-push-msg" style="font-size:12px;margin-top:8px;color:var(--blue);"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">🔐 修改访问口令与账号安全</div>
+        <div class="form-row">
+          <input id="cfg-new-pwd" type="password" class="input" placeholder="输入新口令（至少 4 位，留空则不修改）" />
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-block" onclick="changeMobilePwd()">🔑 更新口令</button>
+          <button class="btn btn-danger" style="white-space:nowrap;" onclick="doLogout()">退出登录</button>
+        </div>
+      </div>
+    </main>
+
+    <!-- BOTTOM TAB BAR -->
+    <nav class="bottom-nav">
+      <button class="nav-btn active" data-tab="tab-holdings" onclick="switchTab('tab-holdings', this)">
+        <span class="ico">🛡️</span><span>持仓</span>
+      </button>
+      <button class="nav-btn" data-tab="tab-radar" onclick="switchTab('tab-radar', this)">
+        <span class="ico">🎯</span><span>选股</span>
+      </button>
+      <button class="nav-btn" data-tab="tab-analyze" onclick="switchTab('tab-analyze', this)">
+        <span class="ico">🔍</span><span>诊股</span>
+      </button>
+      <button class="nav-btn" data-tab="tab-settings" onclick="switchTab('tab-settings', this)">
+        <span class="ico">⚙️</span><span>回测/推送</span>
+      </button>
+    </nav>
+  </div>
+
+  <script>
+    let activeTab = "tab-holdings";
+
+    async function apiFetch(url, opts = {}) {
+      const res = await fetch(url, opts);
+      if (res.status === 401) {
+        showLogin();
+        throw new Error("未登录");
+      }
+      return res.json();
+    }
+
+    function showLogin() {
+      document.getElementById("login-screen").classList.remove("hidden");
+      document.getElementById("app-shell").classList.add("hidden");
+    }
+
+    function showApp() {
+      document.getElementById("login-screen").classList.add("hidden");
+      document.getElementById("app-shell").classList.remove("hidden");
+      loadHoldings();
+      loadMarketTop();
+      loadMobileConfig();
+    }
+
+    async function checkAuth() {
+      try {
+        const res = await fetch("/mobile/auth_status");
+        const d = await res.json();
+        if (d.authenticated) showApp();
+        else showLogin();
+      } catch (e) {
+        showLogin();
+      }
+    }
+
+    async function doLogin() {
+      const pwd = document.getElementById("login-pwd").value.trim();
+      const errEl = document.getElementById("login-err");
+      errEl.textContent = "";
+      if (!pwd) { errEl.textContent = "请输入访问口令"; return; }
+      const btn = document.getElementById("btn-login");
+      btn.disabled = true;
+      try {
+        const res = await fetch("/mobile/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ password: pwd }),
+        });
+        const d = await res.json();
+        if (d.ok) {
+          document.getElementById("login-pwd").value = "";
+          showApp();
+        } else {
+          errEl.textContent = d.error || "口令错误";
+        }
+      } catch (e) {
+        errEl.textContent = "网络异常，请重试";
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    document.getElementById("login-pwd").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") doLogin();
+    });
+
+    async function doLogout() {
+      await fetch("/mobile/logout", { method: "POST" });
+      showLogin();
+    }
+
+    function switchTab(tabId, btnEl) {
+      activeTab = tabId;
+      document.querySelectorAll("main.page").forEach((el) => el.classList.add("hidden"));
+      document.getElementById(tabId).classList.remove("hidden");
+      document.querySelectorAll(".nav-btn").forEach((b) => b.classList.remove("active"));
+      if (btnEl) btnEl.classList.add("active");
+      if (tabId === "tab-holdings") loadHoldings();
+    }
+
+    async function loadMarketTop() {
+      try {
+        const d = await apiFetch("/api/market");
+        const idxs = (d.indices || []).slice(0, 2);
+        if (idxs.length > 0) {
+          const txt = idxs.map((i) => `${i.name} ${Number(i.price).toFixed(0)} (${i.change_pct >= 0 ? "+" : ""}${i.change_pct}%)`).join(" · ");
+          document.getElementById("top-market-line").textContent = txt;
+        }
+      } catch (e) {}
+    }
+
+    async function deleteMobileSignal(sigId) {
+      if (!sigId) return;
+      try {
+        const st = await apiFetch("/api/autotrader/delete_signal", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ id: sigId }),
+        });
+        renderHoldings(st);
+      } catch (e) {}
+    }
+
+    async function loadHoldings() {
+      try {
+        const st = await apiFetch("/api/autotrader/status");
+        renderHoldings(st);
+      } catch (e) {}
+    }
+
+    async function syncMacThs() {
+      const btn = document.getElementById("btn-top-sync");
+      btn.disabled = true;
+      btn.textContent = "⏳ 同步中";
+      try {
+        const st = await apiFetch("/api/autotrader/sync_ths", { method: "POST" });
+        renderHoldings(st);
+      } catch (e) {
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "🔄 同步";
+      }
+    }
+
+    let mobileAutoPatrolTimer = null;
+
+    function toggleMobileConsoleCfg() {
+      const box = document.getElementById("m-console-cfg");
+      const btn = document.getElementById("btn-m-toggle-cfg");
+      if (!box) return;
+      const hidden = box.classList.toggle("hidden");
+      if (btn) btn.textContent = hidden ? "⚙️ 策略配置 ▾" : "⚙️ 收起配置 ▴";
+    }
+
+    async function saveMobileAutoConfig() {
+      const msgEl = document.getElementById("m-at-cfg-msg");
+      if (msgEl) msgEl.textContent = "保存中...";
+      try {
+        const payload = {
+          strategy: document.getElementById("m-at-strategy").value,
+          entry_window_mode: document.getElementById("m-at-window").value,
+          max_single_position_rmb: Number(document.getElementById("m-at-max-single").value),
+          max_positions: Number(document.getElementById("m-at-max-pos").value),
+          enforce_t1_rule: document.getElementById("m-at-t1").checked,
+        };
+        const st = await apiFetch("/api/autotrader/config", { method: "POST", body: JSON.stringify(payload) });
+        renderHoldings(st);
+        if (msgEl) msgEl.textContent = "✅ 已保存";
+        setTimeout(() => { if (msgEl) msgEl.textContent = ""; }, 2000);
+      } catch (e) {
+        if (msgEl) msgEl.textContent = "❌ 失败";
+      }
+    }
+
+    async function runMobilePatrol() {
+      const btn = document.getElementById("btn-m-patrol");
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = "⏳ 巡检中...";
+      }
+      try {
+        const st = await apiFetch("/api/autotrader/patrol", { method: "POST", body: JSON.stringify({ auto_buy: true }) });
+        renderHoldings(st);
+        if (btn) btn.textContent = "✅ 巡检完成";
+      } catch (e) {
+        if (btn) btn.textContent = "❌ 巡检失败";
+      } finally {
+        setTimeout(() => {
+          if (btn) {
+            btn.disabled = false;
+            btn.textContent = "⚡ 立即巡检买卖点";
+          }
+        }, 1800);
+      }
+    }
+
+    function toggleMobileAutoPatrol() {
+      const btn = document.getElementById("btn-m-auto-loop");
+      if (mobileAutoPatrolTimer) {
+        clearInterval(mobileAutoPatrolTimer);
+        mobileAutoPatrolTimer = null;
+        if (btn) {
+          btn.textContent = "⏱️ 开启每20秒自动盯盘";
+          btn.style.background = "";
+          btn.style.color = "";
+        }
+      } else {
+        runMobilePatrol();
+        mobileAutoPatrolTimer = setInterval(runMobilePatrol, 20000);
+        if (btn) {
+          btn.textContent = "🟢 自动盯盘运行中(20s·点击停止)";
+          btn.style.background = "rgba(16,185,129,0.22)";
+          btn.style.color = "#6ee7b7";
+        }
+      }
+    }
+
+    async function mobileQuickSell(code, name, ratio, price) {
+      const label = ratio < 1 ? "T1减半仓" : "全额平仓";
+      if (!confirm(`确认对 ${name}(${code}) 触发【${label}】提醒并唤醒 Mac 同花顺？`)) return;
+      try {
+        const res = await apiFetch("/api/autotrader/sell", {
+          method: "POST",
+          body: JSON.stringify({ code, sell_ratio: ratio, custom_price: price, reason: `📱 手机端手动触发${label}` }),
+        });
+        alert(res.ok ? `✅ 已触发 ${name}(${code}) ${label}提醒` : `⚠️ ${res.error || "操作未完成"}`);
+        await loadHoldings(true);
+      } catch (e) {
+        alert(`❌ 请求失败：${e.message}`);
+      }
+    }
+
+    async function mobileWakeMacSell(code, name, price, shares) {
+      try {
+        await apiFetch("/api/autotrader/mac_ths", {
+          method: "POST",
+          body: JSON.stringify({ action: "SELL", code, name, price, shares }),
+        });
+        alert(`🍎 已在 Mac 本机同花顺切出 ${name}(${code}) 卖出指令`);
+      } catch (e) {
+        alert(`❌ 唤醒失败：${e.message}`);
+      }
+    }
+
+    function renderHoldings(st) {
+      const acc = st.account || {};
+      const cfg = st.config || {};
+      const pnl = Number(acc.total_pnl || 0);
+      const pnlPct = Number(acc.total_pnl_pct || 0);
+      const dayPnl = Number(acc.day_pnl !== undefined ? acc.day_pnl : 0);
+
+      // Sync config dropdowns when user isn't actively editing them
+      const setVal = (id, v) => { const el = document.getElementById(id); if (el && v !== undefined && document.activeElement !== el) el.value = String(v); };
+      setVal("m-at-strategy", cfg.strategy || "limit_up");
+      setVal("m-at-window", cfg.entry_window_mode || "golden_dual");
+      setVal("m-at-max-single", cfg.max_single_position_rmb || 35000);
+      setVal("m-at-max-pos", cfg.max_positions || 4);
+      const t1El = document.getElementById("m-at-t1");
+      if (t1El && document.activeElement !== t1El) t1El.checked = cfg.enforce_t1_rule !== false;
+      const brPill = document.getElementById("m-bridge-pill");
+      if (brPill) brPill.textContent = acc.bridge_online ? "🟢 Mac同花顺直连" : "🟡 等待同花顺直连";
+
+      document.getElementById("m-assets").textContent = `${Number(acc.total_assets || 0).toLocaleString()} 元`;
+      const tpEl = document.getElementById("m-total-pnl");
+      tpEl.className = `kpi-sub ${pnl >= 0 ? "up" : "down"}`;
+      tpEl.textContent = `${pnl >= 0 ? "+" : ""}${pnl.toLocaleString()}元 (${pnlPct >= 0 ? "+" : ""}${pnlPct.toFixed(2)}%)`;
+
+      const dpEl = document.getElementById("m-day-pnl");
+      dpEl.className = `kpi-val ${dayPnl >= 0 ? "up" : "down"}`;
+      dpEl.textContent = `${dayPnl >= 0 ? "+" : ""}${dayPnl.toLocaleString()} 元`;
+      document.getElementById("m-pos-cnt").textContent = `持仓 ${(st.positions || []).length}/${cfg.max_positions || 4} 只 · 今日买 ${acc.today_buy_count || 0}/${cfg.daily_max_buys || 3} 次`;
+
+      document.getElementById("m-cash").textContent = `${Number(acc.cash || 0).toLocaleString()} 元`;
+      document.getElementById("m-mv").textContent = `市值 ${Number(acc.market_value || 0).toLocaleString()} 元`;
+      document.getElementById("m-sync-time").textContent = String(acc.last_patrol_at || "--").slice(11, 19) || "--";
+      const wlEl = document.getElementById("m-winloss-sub");
+      if (wlEl) wlEl.textContent = `11-19起 ${acc.win_count || 0}胜/${acc.loss_count || 0}负`;
+      const mTh = st.sentiment_thermometer || {};
+      const mThMult = mTh.regime_mult !== undefined ? Number(mTh.regime_mult) : 1.0;
+      const mThColor = mThMult <= 0 ? "#fb7185" : (mThMult < 1 ? "#fbbf24" : "#34d399");
+      const mBaseCap = Number(cfg.max_single_order_rmb || cfg.max_single_position_rmb || 35000);
+      const mEffCap = Math.round(mBaseCap * mThMult);
+      const mThHtml = mTh.available
+        ? `<div style="margin-top:6px;padding:5px 8px;border-radius:6px;background:rgba(15,23,42,0.55);border:1px solid ${mThColor}55;color:${mThColor};font-size:11.5px;font-weight:700;">🌡️ 情绪温度 ${Number(mTh.score_0_100).toFixed(1)}/100（${mTh.regime_label || "满额"} · 仓位×${mThMult.toFixed(1)} · 单笔${mEffCap.toLocaleString()}元）</div>`
+        : "";
+      document.getElementById("m-summary-banner").innerHTML = `${acc.last_patrol_summary || "Mac 同花顺实时守护运行中"}${mThHtml}`;
+
+      const posList = st.positions || [];
+      const posEl = document.getElementById("m-positions-list");
+      if (posList.length === 0) {
+        posEl.innerHTML = `<div class="muted" style="text-align:center;padding:16px 0;">当前暂无持仓，点击上方「🍎 同步Mac同花顺」读取</div>`;
+      } else {
+        posEl.innerHTML = posList
+          .map((p) => {
+            const pCls = p.unrealized_pnl >= 0 ? "up" : "down";
+            const sign = p.unrealized_pnl >= 0 ? "+" : "";
+            const dCls = (p.day_change_pct || 0) >= 0 ? "up" : "down";
+            const dSign = (p.day_change_pct || 0) >= 0 ? "+" : "";
+            const vwapStr = p.intraday_vwap ? ` · 均线 ${Number(p.intraday_vwap).toFixed(2)}` : "";
+            const dynExit = p.dynamic_exit_price || p.stop_loss_price;
+            return `
+              <div class="stock-item">
+                <div class="stock-head">
+                  <div>
+                    <span class="stock-name">${p.name}</span>
+                    <span class="stock-code">${p.code}</span>
+                    <div style="font-size:11px;color:var(--muted);margin-top:2px;">${p.shares}股 (可卖${p.available_shares}股) · 成本 ${Number(p.entry_price).toFixed(3).replace(/0$/, "")}${vwapStr}</div>
+                  </div>
+                  <div class="stock-price">
+                    <div class="${dCls}">${Number(p.current_price).toFixed(2)} <span style="font-size:11.5px;">(${dSign}${Number(p.day_change_pct || 0).toFixed(2)}%)</span></div>
+                    <div class="${pCls}" style="font-size:12.5px;">${sign}${Number(p.unrealized_pnl || 0).toLocaleString()}元 (${sign}${Number(p.unrealized_pnl_pct || 0).toFixed(2)}%)</div>
+                  </div>
+                </div>
+                <div class="stock-meta" style="grid-template-columns:repeat(4,1fr);">
+                  <div><div class="meta-lbl">T1减半</div><div class="meta-val up">${p.t1_price}</div></div>
+                  <div><div class="meta-lbl">T2清仓</div><div class="meta-val blue">${p.t2_price}</div></div>
+                  <div><div class="meta-lbl">锁仓防守</div><div class="meta-val gold">${dynExit}</div></div>
+                  <div><div class="meta-lbl">破位止损</div><div class="meta-val down">${p.stop_loss_price}</div></div>
+                </div>
+                <div class="stock-foot" style="margin-bottom:7px;">${p.status_tag || ""}</div>
+                <div style="display:flex;gap:6px;">
+                  <button class="btn btn-ghost btn-sm" style="flex:1;padding:6px 4px;font-size:11.5px;" onclick="mobileQuickSell('${p.code}','${p.name}',0.5,${p.current_price})">⚡ T1减半仓</button>
+                  <button class="btn btn-sm" style="flex:1;padding:6px 4px;font-size:11.5px;" onclick="mobileQuickSell('${p.code}','${p.name}',1.0,${p.current_price})">📤 全额平仓</button>
+                  <button class="btn btn-danger btn-sm" style="flex:1.15;padding:6px 4px;font-size:11.5px;" onclick="mobileWakeMacSell('${p.code}','${p.name}',${p.current_price},${p.shares})">🍎 Mac同花顺卖</button>
+                </div>
+              </div>
+            `;
+          })
+          .join("");
+      }
+
+      // Pushed BUY/SELL Signal Notifications
+      const sigs = (st.pushed_signals || []).slice(0, 10);
+      const mAlCnt = document.getElementById("m-alerts-cnt");
+      const mAlEl = document.getElementById("m-alerts-list");
+      if (mAlCnt) mAlCnt.textContent = `${sigs.length} 条`;
+      if (mAlEl) {
+        if (sigs.length === 0) {
+          mAlEl.innerHTML = `<div class="muted" style="text-align:center;padding:12px 0;font-size:12px;">暂无已推送买卖信号（交易时段后台自动巡检触发）</div>`;
+        } else {
+          mAlEl.innerHTML = sigs
+            .map((s) => {
+              const badge = s.type === "BUY"
+                ? `<span class="up" style="font-weight:700;">📥 买入</span>`
+                : s.type === "SELL"
+                ? `<span class="blue" style="font-weight:700;">📤 卖出</span>`
+                : `<span class="muted">🔔 提醒</span>`;
+              const sid = String(s.id || "").replace(/'/g, "");
+              return `
+                <div class="fill-row" style="flex-direction:column;align-items:flex-start;gap:4px;">
+                  <div style="display:flex;justify-content:space-between;width:100%;align-items:center;gap:6px;">
+                    <div>${badge} <strong>${s.title || ""}</strong></div>
+                    <div style="display:flex;align-items:center;gap:6px;white-space:nowrap;">
+                      <span class="muted" style="font-size:11px;">${String(s.time || "").slice(5, 16)}</span>
+                      <button class="btn btn-ghost btn-sm" style="padding:2px 7px;font-size:11px;" onclick="deleteMobileSignal('${sid}')">✕</button>
+                    </div>
+                  </div>
+                  <div class="muted" style="font-size:11.5px;line-height:1.4;">${s.detail || ""}</div>
+                </div>
+              `;
+            })
+            .join("");
+        }
+      }
+
+      // Grouped Real Tonghuashun Fills
+      const fills = (st.ths_real_fills || []).slice(0, 30);
+      const fEl = document.getElementById("m-fills-list");
+      if (fills.length === 0) {
+        fEl.innerHTML = `<div class="muted" style="text-align:center;padding:12px 0;">暂无同花顺实盘成交记录</div>`;
+      } else {
+        const groups = [];
+        const gMap = {};
+        fills.forEach((f) => {
+          const d = f.date || String(f.datetime || "").slice(0, 10);
+          if (!gMap[d]) {
+            gMap[d] = { date: d, sug: f.daily_suggested_buys || "", cnt: Number(f.daily_suggested_count || 0), items: [] };
+            groups.push(gMap[d]);
+          }
+          gMap[d].items.push(f);
+        });
+        fEl.innerHTML = groups
+          .map((g) => {
+            const pills = g.sug && g.sug !== "—"
+              ? `<div style="margin-top:4px;">${g.sug.split("、").map((s) => `<span class="pill pill-gold">${s}</span>`).join("")}</div>`
+              : "";
+            const itemsHtml = g.items
+              .map((f) => {
+                const isBuy = f.direction === "BUY";
+                const tag = isBuy ? `<span class="up" style="font-weight:700;">买入</span>` : `<span class="blue" style="font-weight:700;">卖出</span>`;
+                const rightVal = f.shares > 0
+                  ? `${Number(f.price).toFixed(2)}×${f.shares}股`
+                  : f.pnl_rmb !== null && f.pnl_rmb !== undefined
+                  ? `<span class="${f.pnl_rmb >= 0 ? "up" : "down"}" style="font-weight:700;">盈亏 ${f.pnl_rmb >= 0 ? "+" : ""}${Number(f.pnl_rmb).toLocaleString()}</span>`
+                  : `${Number(f.price).toFixed(2)}元`;
+                const hitTag = f.agent_rec_matched ? ` <span class="pill pill-green">命中推荐</span>` : "";
+                return `
+                  <div class="fill-row">
+                    <div>${tag} <strong>${f.name}</strong> <span class="muted" style="font-size:11px;">${f.code} · ${String(f.time || "").slice(0, 5)}</span>${hitTag}</div>
+                    <div style="text-align:right;white-space:nowrap;">${rightVal}</div>
+                  </div>
+                `;
+              })
+              .join("");
+            return `
+              <div class="day-hdr">
+                <strong class="blue">📅 ${g.date}</strong> <span class="muted">当日建议买入(${g.cnt}只)</span>
+                ${pills}
+              </div>
+              ${itemsHtml}
+            `;
+          })
+          .join("");
+      }
+    }
+
+    async function loadMobileRecommend(unlock) {
+      const strat = document.getElementById("m-rec-strategy").value;
+      const btn = document.getElementById("btn-m-rec");
+      const listEl = document.getElementById("m-rec-list");
+      const banEl = document.getElementById("m-rec-banner");
+      btn.disabled = true;
+      btn.textContent = "⏳ 扫描中...";
+      listEl.innerHTML = `<div class="card muted" style="text-align:center;padding:24px;">正在扫描沪深A股全市场，请稍候...</div>`;
+      try {
+        const d = await apiFetch(`/api/recommend?strategy=${encodeURIComponent(strat)}&top_n=6&unlock=${unlock ? "1" : "0"}`);
+        banEl.classList.remove("hidden");
+        const mTh2 = d.sentiment_thermometer || {};
+        const mTh2Mult = d.regime_mult !== undefined ? Number(d.regime_mult) : (mTh2.regime_mult !== undefined ? Number(mTh2.regime_mult) : 1.0);
+        const mTh2Col = mTh2Mult <= 0 ? "#fb7185" : (mTh2Mult < 1 ? "#fbbf24" : "#34d399");
+        const mTh2Bar = mTh2.available
+          ? `<div style="margin-top:5px;color:${mTh2Col};font-size:11.5px;font-weight:700;">🌡️ 情绪温度 ${Number(d.sentiment_score_0_100 ?? mTh2.score_0_100 ?? 60).toFixed(1)}/100（${mTh2.regime_label || "满额"} · 仓位×${mTh2Mult.toFixed(1)}）｜上涨 ${mTh2.up_ratio_pct ?? "--"}% · 炸板 ${mTh2.blown_board_rate_pct ?? "--"}%</div>`
+          : "";
+        const baseBan = d.sentiment_freeze
+          ? d.sentiment_freeze_msg
+          : `📌 ${d.strategy_title} | 扫描 ${d.total_scanned} 只 · 锁定日期 ${d.locked_date || "--"}${mTh2Bar}`;
+        banEl.innerHTML = unlock
+          ? `${baseBan}<div style="margin-top:6px;padding:6px 8px;border-radius:6px;background:rgba(245,158,11,0.16);border:1px solid rgba(245,158,11,0.45);color:#fde68a;font-size:11.5px;">⚠️ <strong>手动换池防误导：</strong>盘中换池易将急拉脉冲股排到 Top#1，榜单排名 ≠ 立即买入信号，未触发买点推送前勿追高！</div>`
+          : baseBan;
+        const recs = d.recommendations || [];
+        if (recs.length === 0) {
+          listEl.innerHTML = `<div class="card muted" style="text-align:center;padding:20px;">当前暂无符合条件的标的</div>`;
+        } else {
+          listEl.innerHTML = recs
+            .map((r) => {
+              const cls = (r.change_pct || 0) >= 0 ? "up" : "down";
+              const sign = (r.change_pct || 0) >= 0 ? "+" : "";
+              const mVetoBadge = r.risk_veto
+                ? `<div style="margin:4px 0 2px;padding:4px 8px;border-radius:6px;background:rgba(244,63,94,0.18);border:1px solid rgba(244,63,94,0.5);color:#fda4af;font-size:11px;font-weight:700;">🚨 公告排雷一票否决：${r.risk_veto_reason || "检出重大利空"}</div>`
+                : (r.risk_veto_reason ? `<div style="margin:4px 0 2px;padding:3px 8px;border-radius:5px;background:rgba(16,185,129,0.08);color:#86efac;font-size:10.5px;">🛡️ ${r.risk_veto_reason}</div>` : "");
+              const mPushBadge = (r.pushed_buy_today
+                ? `<div style="margin:6px 0 2px;padding:4px 8px;border-radius:6px;background:rgba(16,185,129,0.15);border:1px solid rgba(16,185,129,0.4);color:#6ee7b7;font-size:11px;font-weight:700;">✅ 今日已触发买点推送 (${r.pushed_buy_time || "--"} · ${r.pushed_buy_price ? Number(r.pushed_buy_price).toFixed(2) + "元" : "--"})</div>`
+                : `<div style="margin:6px 0 2px;padding:4px 8px;border-radius:6px;background:rgba(148,163,184,0.10);border:1px dashed rgba(245,158,11,0.4);color:#cbd5e1;font-size:11px;">⏸ <strong style="color:#fbbf24;">仅在观察池 · 未触发买点推送（勿追高）</strong></div>`) + mVetoBadge;
+              return `
+                <div class="card">
+                  <div class="stock-head">
+                    <div>
+                      <span class="pill">TOP #${r.rank}</span>
+                      <span class="stock-name" style="margin-left:5px;">${r.name}</span>
+                      <span class="stock-code">${r.code}</span>
+                      <div class="muted" style="font-size:11px;margin-top:3px;">${r.sector || ""} · 换手 ${r.turnover_rate || 0}% · 量比 ${r.volume_ratio || 1}</div>
+                    </div>
+                    <div class="stock-price">
+                      <div class="${cls}">${Number(r.price).toFixed(2)}</div>
+                      <div class="${cls}" style="font-size:12px;">${sign}${Number(r.change_pct || 0).toFixed(2)}% · ${r.composite_score}分</div>
+                    </div>
+                  </div>
+                  ${mPushBadge}
+                  <div class="stock-meta">
+                    <div><div class="meta-lbl">建议买价</div><div class="meta-val gold">${r.entry_pullback_price}~${r.entry_aggressive_price}</div></div>
+                    <div><div class="meta-lbl">T1 / T2 止盈</div><div class="meta-val up">${r.sell_tp1_price} / ${r.sell_tp2_price}</div></div>
+                    <div><div class="meta-lbl">破位止损</div><div class="meta-val down">${r.stop_loss} 元</div></div>
+                  </div>
+                  <div class="stock-foot">${r.top_pa_signal || r.pa_setup || ""}</div>
+                </div>
+              `;
+            })
+            .join("");
+        }
+      } catch (e) {
+        listEl.innerHTML = `<div class="card up" style="text-align:center;">加载失败：${e.message}</div>`;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "⚡ 刷新实时买卖点";
+      }
+    }
+
+    async function runMobileAnalyze() {
+      const q = document.getElementById("m-stock-q").value.trim();
+      if (!q) return;
+      const btn = document.getElementById("btn-m-analyze");
+      const out = document.getElementById("m-analyze-result");
+      btn.disabled = true;
+      btn.textContent = "⏳";
+      out.innerHTML = `<div class="card muted" style="text-align:center;padding:20px;">正在三维深度诊股...</div>`;
+      try {
+        const d = await apiFetch(`/api/analyze?code=${encodeURIComponent(q)}`);
+        if (d.error) {
+          out.innerHTML = `<div class="card up">${d.error}</div>`;
+          return;
+        }
+        const qt = d.quote || {};
+        const tp = d.trade_plan || {};
+        const pa = d.price_action || {};
+        const sent = d.sentiment || {};
+        const cls = (qt.change_pct || 0) >= 0 ? "up" : "down";
+        const sign = (qt.change_pct || 0) >= 0 ? "+" : "";
+        const cats = (sent.core_catalysts || []).slice(0, 2).join("；");
+        const risks = (sent.risk_warnings || []).slice(0, 2).join("；");
+        out.innerHTML = `
+          <div class="card">
+            <div class="stock-head">
+              <div>
+                <div class="stock-name">${qt.name || q} <span class="stock-code">${qt.code || ""}</span></div>
+                <div class="muted" style="font-size:11.5px;margin-top:2px;">${qt.sector || ""} · ${tp.action || ""}</div>
+              </div>
+              <div class="stock-price">
+                <div class="${cls}">${Number(qt.price || 0).toFixed(2)}</div>
+                <div class="${cls}" style="font-size:12px;">${sign}${Number(qt.change_pct || 0).toFixed(2)}% · 综合 ${d.composite_score}分</div>
+              </div>
+            </div>
+            <div class="stock-meta">
+              <div><div class="meta-lbl">量化 / PA / 情绪</div><div class="meta-val">${d.technical_score} / ${d.pa_score} / ${d.sentiment_score}</div></div>
+              <div><div class="meta-lbl">建议买区</div><div class="meta-val gold">${tp.entry_zone || "--"}</div></div>
+              <div><div class="meta-lbl">T1止盈 / 止损</div><div class="meta-val"><span class="up">${tp.sell_tp1_price || "--"}</span> / <span class="down">${tp.stop_loss || "--"}</span></div></div>
+            </div>
+            <div class="stock-foot">
+              <div><strong>PA结构：</strong>${pa.market_structure || "--"} · ${pa.al_brooks_setup || "--"}</div>
+              ${d.limit_up_tag ? `<div style="margin-top:4px;"><strong>游资标签：</strong><span class="gold">${d.limit_up_tag}</span></div>` : ""}
+              ${d.chase_limit_tag ? `<div style="margin-top:4px;"><strong>扫板评估：</strong><span class="blue">${d.chase_limit_tag} (${d.chase_limit_score}分)</span></div>` : ""}
+              <div style="margin-top:4px;"><strong>操盘建议：</strong>${tp.holding_advice || "--"}</div>
+              ${cats ? `<div style="margin-top:4px;color:var(--down);"><strong>核心催化：</strong>${cats}</div>` : ""}
+              ${risks ? `<div style="margin-top:4px;color:var(--up);"><strong>风险提示：</strong>${risks}</div>` : ""}
+            </div>
+          </div>
+        `;
+      } catch (e) {
+        out.innerHTML = `<div class="card up">诊股失败：${e.message}</div>`;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "诊股";
+      }
+    }
+
+    document.getElementById("m-stock-q").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") runMobileAnalyze();
+    });
+
+    async function runMobileBacktest() {
+      const strat = document.getElementById("m-bt-strategy").value;
+      const btn = document.getElementById("btn-m-bt");
+      const out = document.getElementById("m-bt-result");
+      btn.disabled = true;
+      btn.textContent = "⏳ 回测计算中...";
+      try {
+        const d = await apiFetch(`/api/backtest?strategy=${encodeURIComponent(strat)}&lookback=40&hold=3&topk=2`);
+        const m = d.metrics || {};
+        out.innerHTML = `
+          <div class="kpi-grid" style="margin-bottom:0;">
+            <div class="kpi-box"><div class="kpi-label">🏆 回测胜率</div><div class="kpi-val up">${m.win_rate_pct}%</div><div class="kpi-sub">共 ${m.total_trades} 笔</div></div>
+            <div class="kpi-box"><div class="kpi-label">💰 策略净收益</div><div class="kpi-val ${m.total_return_pct >= 0 ? "up" : "down"}">${m.total_return_pct >= 0 ? "+" : ""}${m.total_return_pct}%</div><div class="kpi-sub">Alpha ${m.alpha_pct >= 0 ? "+" : ""}${m.alpha_pct}%</div></div>
+            <div class="kpi-box"><div class="kpi-label">📉 最大回撤</div><div class="kpi-val down">-${m.max_drawdown_pct}%</div><div class="kpi-sub">同期上证 ${m.benchmark_return_pct}%</div></div>
+            <div class="kpi-box"><div class="kpi-label">⚖️ 获利因子 PF</div><div class="kpi-val blue">${m.profit_factor}</div><div class="kpi-sub">夏普 ${m.sharpe_ratio}</div></div>
+          </div>
+        `;
+      } catch (e) {
+        out.innerHTML = `<div class="up" style="font-size:12px;">回测失败：${e.message}</div>`;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "🚀 运行近 40 天无未来函数回测";
+      }
+    }
+
+    async function loadMobileConfig() {
+      try {
+        const d = await apiFetch("/mobile/config");
+        if (d.ok) {
+          document.getElementById("cfg-push-channel").value = d.push_channel || "feishu";
+          document.getElementById("cfg-webhook-url").value = d.webhook_url || "";
+          document.getElementById("cfg-push-enabled").checked = Boolean(d.push_enabled);
+        }
+      } catch (e) {}
+    }
+
+    async function saveMobileConfig() {
+      const msgEl = document.getElementById("cfg-push-msg");
+      try {
+        const d = await apiFetch("/mobile/config", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            push_channel: document.getElementById("cfg-push-channel").value,
+            webhook_url: document.getElementById("cfg-webhook-url").value.trim(),
+            push_enabled: document.getElementById("cfg-push-enabled").checked,
+          }),
+        });
+        msgEl.textContent = d.ok ? "✅ " + d.msg : "⚠️ " + d.error;
+      } catch (e) {
+        msgEl.textContent = "⚠️ 保存失败";
+      }
+    }
+
+    async function testMobilePush() {
+      const msgEl = document.getElementById("cfg-push-msg");
+      msgEl.textContent = "⏳ 正在发送测试消息...";
+      try {
+        const d = await apiFetch("/mobile/test_push", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            push_channel: document.getElementById("cfg-push-channel").value,
+            webhook_url: document.getElementById("cfg-webhook-url").value.trim(),
+          }),
+        });
+        msgEl.textContent = d.ok ? "✅ " + d.msg : "⚠️ " + d.msg;
+      } catch (e) {
+        msgEl.textContent = "⚠️ 发送失败";
+      }
+    }
+
+    async function changeMobilePwd() {
+      const np = document.getElementById("cfg-new-pwd").value.trim();
+      const msgEl = document.getElementById("cfg-push-msg");
+      if (!np || np.length < 4) {
+        alert("新口令至少需要 4 位字符");
+        return;
+      }
+      const d = await apiFetch("/mobile/config", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ new_password: np }),
+      });
+      if (d.ok) {
+        document.getElementById("cfg-new-pwd").value = "";
+        alert("✅ 访问口令已更新！下次登录请使用新口令。");
+      } else {
+        alert("⚠️ " + (d.error || "修改失败"));
+      }
+    }
+
+    // Quiet 10-second live refresh on Holdings tab
+    setInterval(() => {
+      if (activeTab === "tab-holdings" && !document.hidden && !document.getElementById("app-shell").classList.contains("hidden")) {
+        loadHoldings();
+      }
+    }, 10000);
+
+    checkAuth();
+  </script>
+</body>
+</html>

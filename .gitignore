@@ -1,0 +1,29 @@
+# Local runtime state & private broker/trading records (NEVER commit!)
+auto_trader_state.json
+live_trade_journal.json
+pushed_signals_log.json
+daily_strategy_lock.json
+daily_lock_history.json
+prev_zt_cache.json
+
+# Secrets & local credentials
+.env
+config.json
+mobile_config.json
+
+# Local market caches & SQLite databases
+*.db
+*.db-shm
+*.db-wal
+kline_disk_cache.json
+hushen_universe_cache.json
+
+# Local binaries, exports & OS/IDE files
+bin/
+ths_ax_reader
+*.docx
+__pycache__/
+*.py[cod]
+.DS_Store
+.vscode/
+.idea/
